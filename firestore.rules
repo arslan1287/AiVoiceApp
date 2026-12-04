@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access unless explicitly permitted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.scriptText is string && data.scriptText.size() >= 1 && data.scriptText.size() <= 15000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.language is string && data.language.size() >= 1 && data.language.size() <= 40 &&
+             data.detectedLanguage is string && data.detectedLanguage.size() <= 40 &&
+             data.voiceId is string && data.voiceId.size() >= 1 && data.voiceId.size() <= 50 &&
+             data.voiceGender is string && data.voiceGender.size() >= 1 && data.voiceGender.size() <= 20 &&
+             data.reactionMode is string && data.reactionMode.size() >= 1 && data.reactionMode.size() <= 40 &&
+             data.exploringMode is bool &&
+             data.speakingSpeed is number && data.speakingSpeed >= 0.5 && data.speakingSpeed <= 2.0 &&
+             data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0 &&
+             data.emotionIntensity is number && data.emotionIntensity >= 0.0 && data.emotionIntensity <= 1.0 &&
+             data.expressiveness is number && data.expressiveness >= 0.0 && data.expressiveness <= 1.0 &&
+             data.voiceStyle is string && data.voiceStyle.size() >= 1 && data.voiceStyle.size() <= 40 &&
+             data.pauseStyle is string && data.pauseStyle.size() >= 1 && data.pauseStyle.size() <= 40 &&
+             data.pronunciationStyle is string && data.pronunciationStyle.size() >= 1 && data.pronunciationStyle.size() <= 40 &&
+             data.accent is string && data.accent.size() >= 1 && data.accent.size() <= 40 &&
+             data.scenes is list && data.scenes.size() <= 30 &&
+             data.totalDurationSeconds is number && data.totalDurationSeconds >= 0.0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(projectId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'scriptText', 'category', 'language',
+                         'detectedLanguage', 'voiceId', 'voiceGender', 'reactionMode',
+                         'exploringMode', 'speakingSpeed', 'voicePitch', 'emotionIntensity',
+                         'expressiveness', 'voiceStyle', 'pauseStyle', 'pronunciationStyle',
+                         'accent', 'scenes', 'totalDurationSeconds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'scriptText', 'category', 'language',
+                         'detectedLanguage', 'voiceId', 'voiceGender', 'reactionMode',
+                         'exploringMode', 'speakingSpeed', 'voicePitch', 'emotionIntensity',
+                         'expressiveness', 'voiceStyle', 'pauseStyle', 'pronunciationStyle',
+                         'accent', 'scenes', 'totalDurationSeconds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(projectId) &&
+                       request.auth.uid == userId &&
+                       isValidProject(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'scriptText', 'category', 'language',
+                         'detectedLanguage', 'voiceId', 'voiceGender', 'reactionMode',
+                         'exploringMode', 'speakingSpeed', 'voicePitch', 'emotionIntensity',
+                         'expressiveness', 'voiceStyle', 'pauseStyle', 'pronunciationStyle',
+                         'accent', 'scenes', 'totalDurationSeconds', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(projectId) && request.auth.uid == userId;
+    }
+  }
+}

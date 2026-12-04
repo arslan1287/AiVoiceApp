@@ -1,0 +1,6 @@
+{
+  "name": "AI Reaction Studio",
+  "description": "AI-powered voice actor and reaction studio that analyzes scripts, detects scene emotions, and generates expressive multi-language voiceovers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

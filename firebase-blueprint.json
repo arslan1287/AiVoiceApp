@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "ReactionProject": {
+      "title": "ReactionProject",
+      "description": "A saved AI Reaction Studio voiceover project with script, voice customization, and analyzed scenes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID who owns this project."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the voiceover project."
+        },
+        "scriptText": {
+          "type": "string",
+          "description": "Original input script written or pasted by the user."
+        },
+        "category": {
+          "type": "string",
+          "description": "Selected AI content category preset."
+        },
+        "language": {
+          "type": "string",
+          "description": "User-selected target language or Auto-Detect."
+        },
+        "detectedLanguage": {
+          "type": "string",
+          "description": "Language detected by the AI smart analyzer."
+        },
+        "voiceId": {
+          "type": "string",
+          "description": "Selected voice personality identifier."
+        },
+        "voiceGender": {
+          "type": "string",
+          "description": "Preferred voice gender filter (Any, Male, Female)."
+        },
+        "reactionMode": {
+          "type": "string",
+          "description": "Global reaction mode or Auto (Smart AI)."
+        },
+        "exploringMode": {
+          "type": "boolean",
+          "description": "Whether Exploring & Documentary Mode is active."
+        },
+        "speakingSpeed": {
+          "type": "number",
+          "description": "Speaking speed multiplier (0.5 to 2.0)."
+        },
+        "voicePitch": {
+          "type": "number",
+          "description": "Voice pitch multiplier (0.5 to 2.0)."
+        },
+        "emotionIntensity": {
+          "type": "number",
+          "description": "Emotion intensity level (0.0 to 1.0)."
+        },
+        "expressiveness": {
+          "type": "number",
+          "description": "Expressiveness level (0.0 to 1.0)."
+        },
+        "voiceStyle": {
+          "type": "string",
+          "description": "Selected narration style."
+        },
+        "pauseStyle": {
+          "type": "string",
+          "description": "Natural pauses setting."
+        },
+        "pronunciationStyle": {
+          "type": "string",
+          "description": "Pronunciation articulation setting."
+        },
+        "accent": {
+          "type": "string",
+          "description": "Selected accent preference."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Ordered list of analyzed script scenes (max 30)."
+        },
+        "totalDurationSeconds": {
+          "type": "number",
+          "description": "Estimated or measured total voiceover duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "scriptText",
+        "category",
+        "language",
+        "detectedLanguage",
+        "voiceId",
+        "voiceGender",
+        "reactionMode",
+        "exploringMode",
+        "speakingSpeed",
+        "voicePitch",
+        "emotionIntensity",
+        "expressiveness",
+        "voiceStyle",
+        "pauseStyle",
+        "pronunciationStyle",
+        "accent",
+        "scenes",
+        "totalDurationSeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/ReactionProject"
+      },
+      "description": "User-owned AI Reaction Studio voiceover projects."
+    }
+  }
+}
